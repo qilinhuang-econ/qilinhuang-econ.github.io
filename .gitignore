@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.env
+qa/
+
+offline/
+
+# Local materials excluded from the public repository
+sources/
+CONTENT_REVIEW.md
+VALIDATION.md
+Open Website.cmd
+public/images/profile/original.jpg
+src/content/research/hoa-rental-reform.md
+.env.*
+github-pages-source.zip

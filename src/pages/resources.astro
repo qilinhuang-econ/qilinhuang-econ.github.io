@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { resources } from '../data/resources';
+---
+<Base title="Resources" description="R and GIS resources, Census API examples, and interviews with economists.">
+  <header class="academic-title"><h1>Resources</h1></header>
+  {resources.map(group => (
+    <section class="resource-group">
+      <h2>{group.title}</h2>
+      <ul>
+        {group.items.map(([name, url, description]) => (
+          <li>
+            <a href={url}>{name}</a>
+            {description && <p>{description}</p>}
+            {group.example && (
+              <details class="r-example">
+                <summary>View R example</summary>
+                <p>Install <code>tidycensus</code> and set the <code>CENSUS_API_KEY</code> environment variable with your <a href="https://api.census.gov/data/key_signup.html">Census API key</a>.</p>
+                <pre tabindex="0" aria-label="R code for county rents"><code>{group.example}</code></pre>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .resource-group h2 {text-wrap:balance;overflow-wrap:anywhere}
+  .resource-group ul {min-width:0}
+  .r-example {margin-top:12px}
+  summary {cursor:pointer;color:var(--accent);font-size:.93rem;font-weight:500;width:fit-content}
+  pre {overflow:auto;padding:16px;background:#eff2ef;border-left:2px solid #a8bdb4;font-size:.9rem;line-height:1.6}
+  p code {overflow-wrap:anywhere}
+</style>

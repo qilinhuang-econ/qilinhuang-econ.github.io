@@ -1,0 +1,5 @@
+---
+import Base from '../layouts/Base.astro';
+import {teaching} from '../data/teaching';
+---
+<Base title="Teaching"><header class="academic-title"><h1>Teaching</h1></header><section class="teaching-list" aria-label="Teaching experience">{teaching.map(t=><article class="teaching-item"><p class="eyebrow">{t.term}</p><div><h2>{t.course}</h2><p>{t.role}</p><p class="muted">{t.institution}</p></div></article>)}</section></Base>

@@ -1,0 +1,25 @@
+---
+import {local} from '../data/urls';
+interface Props {figures:{src:string;alt:string;caption:string}[];title:string}
+const {figures,title}=Astro.props;
+---
+{figures.length>0&&<figure-gallery aria-label={`Figures for ${title}`} tabindex="0"><div class="gallery-slides">{figures.map((f,i)=><figure hidden={i!==0}><img src={local(f.src)} alt={f.alt} loading="lazy"/><figcaption>{f.caption}</figcaption></figure>)}</div><div class="gallery-controls"><button data-prev aria-label="Previous figure">Previous</button><span data-counter aria-live="polite">1 / {figures.length}</span><button data-next aria-label="Next figure">Next</button><button data-enlarge>Enlarge</button></div><dialog aria-label={`Enlarged figure for ${title}`}><button data-close autofocus>Close</button><img alt=""/><p data-caption></p><div class="gallery-controls"><button data-prev>Previous</button><span data-counter aria-live="polite"></span><button data-next>Next</button></div></dialog></figure-gallery>}
+<script>
+class FigureGallery extends HTMLElement {
+ connectedCallback(){
+  const slides=Array.from(this.querySelectorAll<HTMLElement>('.gallery-slides figure'));
+  const dialog=this.querySelector('dialog')!;let index=0;let touchX=0;let touchY=0;
+  const show=(next:number)=>{index=(next+slides.length)%slides.length;slides.forEach((f,i)=>f.hidden=i!==index);this.querySelectorAll('[data-counter]').forEach(c=>c.textContent=`${index+1} / ${slides.length}`);const source=slides[index].querySelector('img')!;const img=dialog.querySelector('img')!;img.src=source.src;img.alt=source.alt;dialog.querySelector('[data-caption]')!.textContent=slides[index].querySelector('figcaption')!.textContent;};
+  this.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>show(index-1)));
+  this.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>show(index+1)));
+  this.querySelector('[data-enlarge]')!.addEventListener('click',()=>{show(index);dialog.showModal();});
+  this.querySelector('.gallery-slides')!.addEventListener('click',()=>{this.querySelector<HTMLButtonElement>('[data-enlarge]')!.focus();show(index);dialog.showModal();});
+  this.querySelector('[data-close]')!.addEventListener('click',()=>dialog.close());
+  this.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1));}});
+  this.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});
+  this.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchX;if(Math.abs(delta)>Math.max(50,Math.abs(e.changedTouches[0].clientY-touchY)))show(index+(delta<0?1:-1));},{passive:true});
+  if(slides.length<2)this.querySelectorAll<HTMLButtonElement>('[data-prev],[data-next]').forEach(b=>b.disabled=true);
+ }
+}
+customElements.define('figure-gallery',FigureGallery);
+</script>

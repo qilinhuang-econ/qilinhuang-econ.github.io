@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import ResearchPaper from '../components/ResearchPaper.astro';
+import JobMarketPaper from '../components/JobMarketPaper.astro';
+import {getCollection} from 'astro:content';
+const papers=[...await getCollection('research',p=>!p.data.draft),...await getCollection('publications',p=>!p.data.draft)].sort((a,b)=>a.data.order-b.data.order);
+const groups = [
+  ['Publication', 'publications'],
+  ['Working Papers', 'working-papers'],
+  ['Work in Progress', 'work-in-progress'],
+  ['Other Publication', 'other-publication'],
+];
+---
+<Base title="Research"><header class="academic-title"><h1>Research</h1></header><nav class="section-nav" aria-label="Research categories">{groups.map(([name,id])=><a href={`#${id}`}>{name}</a>)}</nav><JobMarketPaper/>{groups.map(([name,id])=><section class="research-group" id={id}><h2>{name}</h2>{papers.filter(p=>p.data.category===name).map(p=><ResearchPaper paper={p}/>)}</section>)}</Base>

@@ -1,0 +1,7 @@
+---
+import {getCollection} from 'astro:content';
+import {profile} from '../data/profile';
+import ResearchPaper from './ResearchPaper.astro';
+const paper=profile.enableJobMarketPaper?(await getCollection('research',p=>p.data.jobMarketPaper&&!p.data.draft))[0]:undefined;
+---
+{paper&&<section class="featured-jmp"><p class="eyebrow">Job Market Paper</p><ResearchPaper paper={paper}/></section>}

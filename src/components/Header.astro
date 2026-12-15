@@ -1,0 +1,7 @@
+---
+import { profile } from '../data/profile';
+import { teaching } from '../data/teaching';
+import { local } from '../data/urls';
+const items = [{label:'Home',path:''},{label:'Research',path:'research/'},...(teaching.length?[{label:'Teaching',path:'teaching/'}]:[]),{label:'Resources',path:'resources/'}];
+---
+<header class="site-header"><div class="header-inner"><a class="wordmark" href={local()}>{profile.name}<span lang="zh-Hant">{profile.chineseName}</span></a><nav aria-label="Main navigation">{items.map(item=><a href={local(item.path)} aria-current={Astro.url.pathname===local(item.path)?'page':undefined}>{item.label}</a>)}</nav></div></header>

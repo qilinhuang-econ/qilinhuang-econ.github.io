@@ -1,0 +1,13 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {profile} from '../data/profile';
+import {local} from '../data/urls';
+import '../styles/global.css';
+interface Props { title?:string; description?:string }
+const {title,description='Qilin Huang is a Ph.D. student at CUHK Business School researching real estate and urban economics.'}=Astro.props;
+const canonical=new URL(Astro.url.pathname,Astro.site);
+const image=new URL(local(profile.photo),Astro.site);
+const person={'@context':'https://schema.org','@type':'Person',name:profile.name,alternateName:profile.chineseName,jobTitle:profile.role,affiliation:{'@type':'Organization',name:profile.institution},email:`mailto:${profile.email}`,url:new URL(local(),Astro.site).href,image:image.href,knowsAbout:profile.interests,sameAs:profile.links.map(l=>l.url)};
+---
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title?`${title} | Qilin Huang`:'Qilin Huang | Real Estate & Urban Economics'}</title><meta name="description" content={description}/><link rel="canonical" href={canonical}/><meta property="og:title" content={title?`${title} | Qilin Huang`:profile.name}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/><meta property="og:image" content={image}/><meta property="og:image:alt" content="Portrait of Qilin Huang"/><meta name="theme-color" content="#172d40"/><link rel="icon" type="image/svg+xml" href={local('favicon.svg')}/><script type="application/ld+json" set:html={JSON.stringify(person).replace(/</g,'\\u003c')}/></head><body><a class="skip-link" href="#main">Skip to content</a><Header/><main id="main"><slot/></main><Footer/></body></html>

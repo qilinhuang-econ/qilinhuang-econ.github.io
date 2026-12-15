@@ -1,0 +1,11 @@
+---
+import {render,type CollectionEntry} from 'astro:content';
+import AbstractToggle from './AbstractToggle.astro';
+import FigureGallery from './FigureGallery.astro';
+import {link} from '../data/urls';
+interface Props {paper:CollectionEntry<'research'>|CollectionEntry<'publications'>;compact?:boolean}
+const {paper,compact=false}=Astro.props; const p=paper.data;const {Content}=await render(paper);
+const publication = p.links.find(l => l.label === 'Publication');
+const links = p.links.filter(l => l !== publication);
+---
+<article class:list={['paper',{compact, illustrated:!compact && p.figures.length>0}]} id={paper.id}><div class="paper-copy"><div class="paper-heading"><h3>{p.title}{publication && <Fragment>&nbsp;<a class="publication-link" href={link(publication.url)} aria-label={`Publication link for ${p.title}`}>[link]</a></Fragment>}</h3>{p.status&&<p class:list={['status',{'revision':p.status.includes('R&R')}]}>{p.status}{p.journal&&` · ${p.journal}`}</p>}{!p.status&&p.journal&&<p class="journal">{p.journal}{p.year&&`, ${p.year}`}</p>}</div>{p.authors.length>0&&<p class="coauthors">With {p.authors.map((a,i)=><Fragment>{i>0?', ':''}{a.url?<a href={a.url}>{a.name}</a>:a.name}</Fragment>)}</p>}{p.summary&&<p class="paper-summary">{p.summary}</p>}<div class="paper-tools">{paper.body?.trim()&&<AbstractToggle><Content/></AbstractToggle>}{links.map(l=><a class="paper-link" href={link(l.url)}>{l.label}</a>)}</div>{!compact&&<>{p.findings.length>0&&<ul>{p.findings.map(f=><li>{f}</li>)}</ul>}{p.presentations.length>0&&<p class="paper-meta"><strong>Presentations</strong> {p.presentations.map((v,i)=><Fragment>{i>0?'; ':''}{v.name}{v.scheduled&&<span class="scheduled"> (scheduled)</span>}</Fragment>)}</p>}{p.grants.length>0&&<p class="paper-meta"><strong>Research grants</strong> {p.grants.join('; ')}</p>}{p.awards.length>0&&<p class="paper-meta"><strong>Awards</strong> {p.awards.join('; ')}</p>}{p.updated&&<p class="paper-meta">Latest version: {p.updated}</p>}</>}</div>{!compact && p.figures.length>0 && <FigureGallery figures={p.figures} title={p.title}/>}</article>
